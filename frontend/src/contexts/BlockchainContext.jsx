@@ -5,10 +5,9 @@ import BatchABI from '../assets/BatchABI.json';
 
 const BlockchainContext = createContext();
 
-const contractAddresses = {
-  farm: "0x5FbDB2315678afecb367f032d93F642f64180aa3",
-  batch: "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
-};
+// ✅ ĐỊA CHỈ CONTRACT ĐÃ ĐƯỢC KHAI BÁO RÕ RÀNG
+const FARM_CONTRACT_ADDRESS = "0x17dbFb3299dE98a1B959dc599982212d43f842c1";
+// const BATCH_CONTRACT_ADDRESS = "0x..."; // ← Thêm nếu có
 
 export const BlockchainProvider = ({ children }) => {
   const [signer, setSigner] = useState(null);
@@ -34,8 +33,11 @@ export const BlockchainProvider = ({ children }) => {
       setSigner(web3Signer);
       setAccount(userAccount);
 
-      setFarmContract(new ethers.Contract(contractAddresses.farm, FarmABI, web3Signer));
-      setBatchContract(new ethers.Contract(contractAddresses.batch, BatchABI, web3Signer));
+      // ✅ SỬA: Dùng hằng đã khai báo
+      setFarmContract(new ethers.Contract(FARM_CONTRACT_ADDRESS, FarmABI, web3Signer));
+      
+      // Nếu có Batch contract, bỏ comment dòng dưới và điền địa chỉ
+      // setBatchContract(new ethers.Contract(BATCH_CONTRACT_ADDRESS, BatchABI, web3Signer));
 
       showNotification("Kết nối ví thành công!");
     } catch (error) {
@@ -68,7 +70,17 @@ export const BlockchainProvider = ({ children }) => {
     };
   }, []);
 
-  const value = { connectWallet, account, farmContract, batchContract, signer, loading, showNotification, notification };
+  const value = { 
+    connectWallet, 
+    account, 
+    farmContract,   // ✅ Giờ đây farmContract sẽ có giá trị hợp lệ
+    batchContract, 
+    signer, 
+    loading, 
+    showNotification, 
+    notification 
+  };
+  
   return <BlockchainContext.Provider value={value}>{children}</BlockchainContext.Provider>;
 };
 
