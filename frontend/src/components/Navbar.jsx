@@ -1,40 +1,34 @@
-import React from 'react';
-import { NavLink } from 'react-router-dom';
+// frontend/src/components/Navbar.jsx
 import { useBlockchain } from '../contexts/BlockchainContext';
-import { formatAddress } from '../utils/helpers';
-
+import { Link, useLocation } from 'react-router-dom';
+import React from 'react';
 
 export const Navbar = () => {
-  const { account, connectWallet, loading } = useBlockchain();
-
-  const navLinks = [
-    { name: 'Trang chủ', path: '/' },
-    { name: 'Trang trại', path: '/trang-trai' },
-    { name: 'Marketplace', path: '/marketplace-p2p' },
-    { name: 'Thông báo', path: '/thong-bao' },
-    { name: 'Hồ sơ', path: '/ho-so' },
-    { name: 'QR Code', path: '/qr-code' },
-  ];
+  const { account, isAuthenticated } = useBlockchain();
+  const location = useLocation();
 
   return (
-    <nav className="bg-white shadow-md sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="flex items-center justify-between h-16">
-          <span className="font-bold text-xl text-green-700">🌱 Agritrace</span>
-          <div className="hidden md:flex items-center space-x-4">
-            {navLinks.map((link) => (
-              <NavLink key={link.name} to={link.path} className={({ isActive }) => `px-3 py-2 rounded-md text-sm font-medium ${isActive ? 'bg-green-100 text-green-800' : 'text-gray-700 hover:bg-green-50'}`}>
-                {link.name}
-              </NavLink>
-            ))}
-            <button
-              onClick={connectWallet}
-              disabled={loading || !!account}
-              className="ml-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
-            >
-              {loading ? 'Đang kết nối...' : account ? formatAddress(account) : 'Kết nối ví'}
-            </button>
-          </div>
+    <nav className="bg-white shadow p-4">
+      <div className="container mx-auto flex justify-between items-center">
+        <Link to="/" className="font-bold text-xl">DApp Nông Nghiệp</Link>
+        
+        <div className="flex items-center space-x-4">
+          {isAuthenticated ? (
+            // Hiển thị địa chỉ ví nếu đã đăng nhập
+            <span className="text-sm font-mono bg-gray-200 px-2 py-1 rounded">
+              {account?.substring(0, 6)}...{account?.substring(account.length - 4)}
+            </span>
+          ) : (
+            // Chỉ hiển thị nút "Đăng nhập" nếu chưa đăng nhập
+            location.pathname !== '/login' && (
+              <Link 
+                to="/login" 
+                className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+              >
+                Đăng nhập
+              </Link>
+            )
+          )}
         </div>
       </div>
     </nav>

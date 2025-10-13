@@ -1,28 +1,28 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
+// frontend/src/contexts/BlockchainContext.jsx
+import { createContext, useState, useContext, useEffect } from 'react';
 import { ethers } from 'ethers';
 import FarmABI from '../assets/FarmABI.json';
-import BatchABI from '../assets/BatchABI.json';
+import React from 'react';
 
-const BlockchainContext = createContext();
-
-// ✅ ĐỊA CHỈ CONTRACT ĐÃ ĐƯỢC KHAI BÁO RÕ RÀNG
 const FARM_CONTRACT_ADDRESS = "0x17dbFb3299dE98a1B959dc599982212d43f842c1";
-// const BATCH_CONTRACT_ADDRESS = "0x..."; // ← Thêm nếu có
+
+export const BlockchainContext = createContext();
 
 export const BlockchainProvider = ({ children }) => {
   const [signer, setSigner] = useState(null);
   const [account, setAccount] = useState(null);
   const [farmContract, setFarmContract] = useState(null);
-  const [batchContract, setBatchContract] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false); // 👈 THÊM
   const [notification, setNotification] = useState({ message: '', type: '', show: false });
 
   const showNotification = (message, type = 'success') => {
     setNotification({ message, type, show: true });
-    setTimeout(() => setNotification({ ...notification, show: false }), 4000);
+    setTimeout(() => setNotification(prev => ({ ...prev, show: false })), 4000);
   };
 
-  const connectWallet = async () => {
+  // ✅ Hàm ĐĂNG NHẬP — gọi kết nối ví
+  const login = async () => {
     if (!window.ethereum) return showNotification("Vui lòng cài đặt MetaMask!", "error");
     setLoading(true);
     try {
@@ -32,30 +32,25 @@ export const BlockchainProvider = ({ children }) => {
 
       setSigner(web3Signer);
       setAccount(userAccount);
-
-      // ✅ SỬA: Dùng hằng đã khai báo
       setFarmContract(new ethers.Contract(FARM_CONTRACT_ADDRESS, FarmABI, web3Signer));
-      
-      // Nếu có Batch contract, bỏ comment dòng dưới và điền địa chỉ
-      // setBatchContract(new ethers.Contract(BATCH_CONTRACT_ADDRESS, BatchABI, web3Signer));
-
-      showNotification("Kết nối ví thành công!");
+      setIsAuthenticated(true); // 👈 ĐÃ ĐĂNG NHẬP
+      showNotification("Đăng nhập thành công!");
     } catch (error) {
-      console.error("Lỗi kết nối ví:", error);
-      showNotification("Kết nối ví thất bại.", "error");
+      console.error("Lỗi đăng nhập:", error);
+      showNotification("Đăng nhập thất bại.", "error");
     } finally {
       setLoading(false);
     }
   };
 
+  // Tự đăng xuất khi ngắt ví
   useEffect(() => {
     const handleAccountsChanged = (accounts) => {
       if (accounts.length === 0) {
         setAccount(null);
         setSigner(null);
+        setIsAuthenticated(false);
         showNotification("Ví đã ngắt kết nối.", "error");
-      } else {
-        window.location.reload();
       }
     };
 
@@ -63,6 +58,7 @@ export const BlockchainProvider = ({ children }) => {
       window.ethereum.on('accountsChanged', handleAccountsChanged);
       window.ethereum.on('chainChanged', () => window.location.reload());
     }
+
     return () => {
       if (window.ethereum) {
         window.ethereum.removeListener('accountsChanged', handleAccountsChanged);
@@ -70,17 +66,17 @@ export const BlockchainProvider = ({ children }) => {
     };
   }, []);
 
-  const value = { 
-    connectWallet, 
-    account, 
-    farmContract,   // ✅ Giờ đây farmContract sẽ có giá trị hợp lệ
-    batchContract, 
-    signer, 
-    loading, 
-    showNotification, 
-    notification 
+  const value = {
+    login, // 👈 DÙNG login thay vì connectWallet
+    account,
+    farmContract,
+    signer,
+    loading,
+    isAuthenticated, // 👈 EXPORT
+    showNotification,
+    notification
   };
-  
+
   return <BlockchainContext.Provider value={value}>{children}</BlockchainContext.Provider>;
 };
 

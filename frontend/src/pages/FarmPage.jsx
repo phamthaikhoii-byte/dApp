@@ -3,7 +3,7 @@ import { useBlockchain } from '../contexts/BlockchainContext';
 import React from 'react';
 
 export const FarmPage = () => {
-  const { account, contract } = useBlockchain(); // Đảm bảo contract được expose
+  const { account, farmContract } = useBlockchain(); // ✅ SỬA: farmContract thay vì contract
   const [farmCount, setFarmCount] = useState('...');
   const [userFarms, setUserFarms] = useState([]);
   const [gps, setGps] = useState('');
@@ -11,19 +11,20 @@ export const FarmPage = () => {
   const [loading, setLoading] = useState(false);
 
   // Lấy tổng số farm
-  useEffect(() => {
-    const fetchFarmCount = async () => {
-      try {
-        const res = await fetch('http://localhost:5080/api/farms/count');
-        const data = await res.json();
-        setFarmCount(data.count);
-      } catch (err) {
-        console.error('Lỗi khi lấy tổng số farm:', err);
-      }
-    };
-
-    fetchFarmCount();
-  }, []);
+  // Xoá phần gọi /api/farms/count
+// Thay bằng:
+useEffect(() => {
+  const fetchFarmCount = async () => {
+    if (!farmContract) return;
+    try {
+      const count = await farmContract.getFarmCount();
+      setFarmCount(count.toString());
+    } catch (err) {
+      console.error("Lỗi khi gọi contract từ frontend:", err);
+    }
+  };
+  fetchFarmCount();
+}, [farmContract]);
 
   // Lấy farm của người dùng
   useEffect(() => {
@@ -37,21 +38,19 @@ export const FarmPage = () => {
           console.error('Lỗi khi lấy farm của bạn:', err);
         }
       };
-
       fetchUserFarms();
     }
   }, [account]);
 
   // Đăng ký farm
   const handleRegister = async () => {
-    if (!contract || !gps || !product) return;
+    if (!farmContract || !gps || !product) return; // ✅ SỬA: farmContract
 
     setLoading(true);
     try {
-      const tx = await contract.registerFarm(gps, product);
+      const tx = await farmContract.registerFarm(gps, product); // ✅ SỬA: farmContract
       await tx.wait();
       alert('✅ Đăng ký trang trại thành công!');
-      // Làm mới dữ liệu
       setGps('');
       setProduct('');
       const res = await fetch(`http://localhost:5080/api/farms/owner/${account}`);

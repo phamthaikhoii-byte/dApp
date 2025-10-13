@@ -15,13 +15,17 @@ app.get('/', (req, res) => {
 });
 
 // 👇 API 1: Lấy tổng số farm
+// server.js - Sửa route /api/farms/count
 app.get('/api/farms/count', async (req, res) => {
   try {
+    console.log("🔍 Gọi getFarmCount...");
     const { contract } = require('./src/contract');
     const count = await contract.getFarmCount();
+    console.log("✅ Thành công:", count.toString());
     res.json({ count: count.toString() });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error("❌ LỖI CHI TIẾT:", err); // 👈 DÒNG NÀY RẤT QUAN TRỌNG
+    res.status(500).json({ error: "Lỗi khi gọi blockchain", details: err.message });
   }
 });
 

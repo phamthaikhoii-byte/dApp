@@ -1,5 +1,5 @@
 import React from 'react';
-// Dữ liệu mẫu, có thể chuyển thành state sau này
+
 const notifications = [
     { id: 1, text: "Đơn hàng #1023 đã được xác nhận", time: "30 phút trước" },
     { id: 2, text: "Trang trại của bạn vừa được thêm vào Marketplace", time: "2 giờ trước" },

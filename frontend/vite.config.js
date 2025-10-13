@@ -1,10 +1,20 @@
+// frontend/vite.config.js
 import { resolve } from "path";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-    esbuild: {
-    jsxInject: `import React from 'react'`,
   base: "./",
+  
+  server: {
+    proxy: {
+      '/api': {
+        target: 'http://localhost:5080',
+        changeOrigin: true,
+        secure: false,
+      },
+    },
+  },
+
   build: {
     rollupOptions: {
       input: {
@@ -18,4 +28,9 @@ export default defineConfig({
       },
     },
   },
+
+  // ✅ XOÁ TOÀN BỘ KHỐI esbuild
+  // esbuild: {
+  //   jsxInject: `import React from 'react'`,
+  // },
 });
